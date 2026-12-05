@@ -1,0 +1,627 @@
+{
+  "info": {
+    "_postman_id": "bf03bb41-dc94-4bea-9dce-2a6b94e8a08a",
+    "name": "Gestão Biblioteca API",
+    "description": "Collection dos endpoints da API. Importe também o environment local e siga a ordem descrita no README.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/gestao-biblioteca"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Autenticação e usuários",
+      "description": "Rode o login administrador antes dos pedidos administrativos.",
+      "item": [
+        {
+          "name": "Cadastrar usuário comum",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuario"
+            },
+            "description": "Cadastro público; troque userLogin para repetir.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Usuário de Teste\",\n  \"login\": \"{{userLogin}}\",\n  \"senha\": \"{{userPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Cadastro criado\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login usuário comum",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuario/login"
+            },
+            "description": "Salva token comum para testar operações autenticadas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{userLogin}}\",\n  \"senha\": \"{{userPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login aceito\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set(\"token\", pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login administrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuario/login"
+            },
+            "description": "Usa as credenciais configuradas no .env e salva token de administrador.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{adminLogin}}\",\n  \"senha\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login admin aceito\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set(\"token\", pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar usuários (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuario"
+            },
+            "description": "Exige ROLE_ADMIN."
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Autores",
+      "description": "",
+      "item": [
+        {
+          "name": "Criar Autor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/autor"
+            },
+            "description": "Cria e salva ID/UUID no environment.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Autor de Teste\",\n  \"nacionalidade\": \"brasileira\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Criado\", () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "pm.environment.set(\"authorId\", data.id);",
+                  "pm.environment.set(\"authorUuid\", data.uuid);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar autores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/autor"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Buscar Autor por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/autor/{{authorId}}"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Atualizar Autor por ID",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/autor/{{authorId}}"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Autor de Teste Atualizado\",\n  \"nacionalidade\": \"brasileira\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Buscar Autor por UUID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/autor/uuid/{{authorUuid}}"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Atualizar Autor por UUID",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/autor/uuid/{{authorUuid}}"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Autor de Teste Atualizado\",\n  \"nacionalidade\": \"brasileira\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Excluir Autor por ID (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/autor/{{authorId}}"
+            },
+            "description": "Exige ROLE_ADMIN. Para autor, exclua somente se não houver livros associados."
+          }
+        },
+        {
+          "name": "Excluir Autor por UUID (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/autor/uuid/{{authorUuid}}"
+            },
+            "description": "Exige ROLE_ADMIN; use apenas um pedido de exclusão por registro."
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Livros",
+      "description": "",
+      "item": [
+        {
+          "name": "Criar Livro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livro"
+            },
+            "description": "Cria e salva ID/UUID no environment.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Livro de Teste\",\n  \"isbn\": \"978-85-01-99999-9\",\n  \"genero\": \"Romance\",\n  \"anoPublicacao\": 2026,\n  \"quantidade\": 2,\n  \"autorId\": \"{{authorId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Criado\", () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "pm.environment.set(\"bookId\", data.id);",
+                  "pm.environment.set(\"bookUuid\", data.uuid);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar livros",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livro"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Listar livros por autor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livro/por-autor/{{authorId}}"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Buscar Livro por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livro/{{bookId}}"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Atualizar Livro por ID",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livro/{{bookId}}"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Livro de Teste Atualizado\",\n  \"isbn\": \"978-85-01-99999-9\",\n  \"genero\": \"Romance\",\n  \"anoPublicacao\": 2026,\n  \"quantidade\": 3,\n  \"autorId\": \"{{authorId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Buscar Livro por UUID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livro/uuid/{{bookUuid}}"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Atualizar Livro por UUID",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livro/uuid/{{bookUuid}}"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Livro de Teste Atualizado\",\n  \"isbn\": \"978-85-01-99999-9\",\n  \"genero\": \"Romance\",\n  \"anoPublicacao\": 2026,\n  \"quantidade\": 3,\n  \"autorId\": \"{{authorId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Excluir Livro por ID (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livro/{{bookId}}"
+            },
+            "description": "Exige ROLE_ADMIN. Para autor, exclua somente se não houver livros associados."
+          }
+        },
+        {
+          "name": "Excluir Livro por UUID (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livro/uuid/{{bookUuid}}"
+            },
+            "description": "Exige ROLE_ADMIN; use apenas um pedido de exclusão por registro."
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Leitores",
+      "description": "",
+      "item": [
+        {
+          "name": "Criar Leitor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leitor"
+            },
+            "description": "Cria e salva ID/UUID no environment.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Leitor de Teste\",\n  \"email\": \"leitor.teste@example.com\",\n  \"telefone\": \"11999990000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Criado\", () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "pm.environment.set(\"readerId\", data.id);",
+                  "pm.environment.set(\"readerUuid\", data.uuid);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar leitores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leitor"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Buscar Leitor por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leitor/{{readerId}}"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Atualizar Leitor por ID",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leitor/{{readerId}}"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Leitor de Teste Atualizado\",\n  \"email\": \"leitor.teste@example.com\",\n  \"telefone\": \"11999990001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Buscar Leitor por UUID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leitor/uuid/{{readerUuid}}"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Atualizar Leitor por UUID",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leitor/uuid/{{readerUuid}}"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Leitor de Teste Atualizado\",\n  \"email\": \"leitor.teste@example.com\",\n  \"telefone\": \"11999990001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Excluir Leitor por ID (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leitor/{{readerId}}"
+            },
+            "description": "Exige ROLE_ADMIN. Para autor, exclua somente se não houver livros associados."
+          }
+        },
+        {
+          "name": "Excluir Leitor por UUID (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leitor/uuid/{{readerUuid}}"
+            },
+            "description": "Exige ROLE_ADMIN; use apenas um pedido de exclusão por registro."
+          }
+        }
+      ]
+    }
+  ]
+}
