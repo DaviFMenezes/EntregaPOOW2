@@ -2,9 +2,8 @@
 
 API para organizar o acervo de uma biblioteca e os cadastros de autores e leitores. O projeto foi desenvolvido como entrega acadêmica para demonstrar conceitos de APIs REST, persistência relacional, segurança e conteinerização. Não há interface web: a API é consumida pelo Swagger, Postman ou por outro cliente HTTP.
 
-> **Vídeo de apresentação:** [adicione aqui o link do vídeo antes de publicar a entrega]
->
-> **Repositório público:** publique este projeto em um repositório GitHub público para a entrega.
+> **Vídeo de apresentação:** 
+
 
 ## Contexto do sistema
 
